@@ -76,6 +76,18 @@
       "created_at": "2026-12-02T11:06:58.799Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "0adeb232-b432-4787-9189-dbab80ff8a44",
+      "role": "user",
+      "content": "How will I add stuffs to the website like products…where is the admin place and should I download the antigravity pc so that the work will be there??",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-02T11:11:08.639Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
