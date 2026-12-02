@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOUTOR Admin — Products, Orders &amp; Paystack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-crest-thumb">
+          <img src="assets/koutor-crest.jpg" alt="KOUTOR Eagle Crest" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">KOUTOR</span>
+          <span class="brand-sub">Admin Studio</span>
+        </span>
+      </a>
+
+      <div class="admin-header-actions">
+        <span class="mode-badge" id="active-mode-badge">Mode: Checking...</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">← Live 3D Store</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="signout-btn" hidden>Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Auth Gate -->
+    <section class="admin-auth-card" id="auth-section">
+      <div class="auth-card-inner">
+        <p class="section-kicker">KOUTOR MERCHANT PORTAL</p>
+        <h1>Sign In to Manage KOUTOR</h1>
+        <p class="auth-desc" id="auth-mode-hint">
+          Manage products, upload garment photos, track customer orders, and connect Paystack.
+        </p>
+
+        <form id="admin-login-form" class="admin-form">
+          <div class="field" id="supabase-email-field" hidden>
+            <label for="login-email">Admin Email (Supabase)</label>
+            <input type="email" id="login-email" placeholder="you@koutor.com" />
+          </div>
+
+          <div class="field">
+            <label for="login-password" id="login-password-label">Admin Passcode</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Enter passcode (min 4 chars)"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Unlock Admin Studio</button>
+          <p class="form-feedback" id="login-error" role="alert"></p>
+        </form>
+
+        <details class="prelogin-settings">
+          <summary>Configure Backend / Supabase Connection Before Sign-In</summary>
+          <div class="prelogin-grid">
+            <div class="field">
+              <label for="pre-mode">Storage Mode</label>
+              <select id="pre-mode">
+                <option value="local">Browser Preview (Local)</option>
+                <option value="backend">Node Backend Server (/api)</option>
+                <option value="supabase">Supabase + Edge Function</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pre-backend-url">Backend API URL (optional if same host)</label>
+              <input type="url" id="pre-backend-url" placeholder="https://api.yourdomain.com" />
+            </div>
+            <div class="field">
+              <label for="pre-supabase-url">Supabase Project URL</label>
+              <input type="url" id="pre-supabase-url" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div class="field">
+              <label for="pre-supabase-key">Supabase Anon Key</label>
+              <input type="text" id="pre-supabase-key" placeholder="eyJhbGciOi..." />
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="save-prelogin-cfg">
+              Save Connection Mode
+            </button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="dashboard-section" hidden>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="products">Products</button>
+        <button type="button" class="admin-tab" data-tab="orders">Orders &amp; Paystack</button>
+        <button type="button" class="admin-tab" data-tab="settings">Paystack &amp; Backend</button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS -->
+      <div class="tab-panel active" id="tab-products">
+        <div class="admin-two-col">
+          <form class="admin-card admin-form" id="product-form">
+            <div class="card-head-row">
+              <div>
+                <p class="section-kicker">CATALOG STUDIO</p>
+                <h2 id="product-form-title">Add New Product</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-product-form" hidden>
+                Cancel Edit
+              </button>
+            </div>
+
+            <input type="hidden" id="prod-id" />
+
+            <div class="field">
+              <label for="prod-image-file">Product Photo</label>
+              <div class="upload-box">
+                <img id="prod-image-preview" src="assets/koutor-crest.jpg" alt="Product preview" />
+                <div>
+                  <input type="file" id="prod-image-file" accept="image/*" />
+                  <small>Upload a photo from your phone or PC, or keep the default crest.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="prod-name">Product Name</label>
+                <input type="text" id="prod-name" placeholder="e.g. Lagos Crown Jacket" required />
+              </div>
+              <div class="field">
+                <label for="prod-code">SKU Code</label>
+                <input type="text" id="prod-code" placeholder="KT-005" required />
+              </div>
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="prod-price-ngn">Price in NGN (₦)</label>
+                <input type="number" id="prod-price-ngn" min="100" step="100" value="95000" required />
+              </div>
+              <div class="field">
+                <label for="prod-price-usd">Price in USD ($)</label>
+                <input type="number" id="prod-price-usd" min="1" step="1" value="105" required />
+              </div>
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="prod-silhouette">3D Garment Shape</label>
+                <select id="prod-silhouette">
+                  <option value="tee">Oversized Boxy Tee</option>
+                  <option value="varsity">Varsity Bomber Jacket</option>
+                  <option value="hoodie">Heavyweight Hoodie</option>
+                  <option value="trench">Aso-Oke Street Trench</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prod-stock">Stock Quantity</label>
+                <input type="number" id="prod-stock" min="0" value="20" required />
+              </div>
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="prod-culture">Nigerian Cultural Pillar</label>
+                <select id="prod-culture">
+                  <option value="IGBO ULI × STREET">IGBO ULI × STREET</option>
+                  <option value="YORUBA ADIRE × UTILITY">YORUBA ADIRE × UTILITY</option>
+                  <option value="BENIN BRONZE × COURT">BENIN BRONZE × COURT</option>
+                  <option value="ASO-OKE ROYAL × ARCHIVE">ASO-OKE ROYAL × ARCHIVE</option>
+                  <option value="HAUSA STITCH × STREET">HAUSA STITCH × STREET</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prod-pattern">3D Fabric Pattern</label>
+                <select id="prod-pattern">
+                  <option value="uli">Igbo Uli Geometry</option>
+                  <option value="adire">Yoruba Adire Resist Dots</option>
+                  <option value="benin">Benin Bronze Wave</option>
+                  <option value="asooke">Aso-Oke Woven Strips</option>
+                  <option value="hausa">Hausa Lattice Stitch</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="prod-color-primary">Garment Base Color</label>
+                <input type="color" id="prod-color-primary" value="#141418" />
+              </div>
+              <div class="field">
+                <label for="prod-color-secondary">Accent / Crest Color</label>
+                <input type="color" id="prod-color-secondary" value="#d4a853" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="prod-fabric">Fabric Spec</label>
+              <input type="text" id="prod-fabric" value="320 GSM Combed Nigerian Cotton" />
+            </div>
+
+            <div class="field">
+              <label for="prod-story">Story / Description</label>
+              <textarea
+                id="prod-story"
+                rows="3"
+                placeholder="Describe the cut, Nigerian cultural inspiration, and details..."
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save Product to Store</button>
+            <p class="form-feedback" id="product-feedback" role="status"></p>
+          </form>
+
+          <div class="admin-card">
+            <div class="card-head-row">
+              <div>
+                <p class="section-kicker">LIVE INVENTORY</p>
+                <h2>Store Products (<span id="product-count">0</span>)</h2>
+              </div>
+            </div>
+            <div class="admin-list" id="admin-products-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ORDERS -->
+      <div class="tab-panel" id="tab-orders">
+        <div class="admin-card">
+          <div class="card-head-row">
+            <div>
+              <p class="section-kicker">CUSTOMER CHECKOUTS</p>
+              <h2>Orders &amp; Paystack References</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-orders-btn">Refresh</button>
+          </div>
+          <div class="admin-list" id="admin-orders-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PAYSTACK & BACKEND SETTINGS -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="admin-two-col">
+          <form class="admin-card admin-form" id="settings-form">
+            <p class="section-kicker">PAYMENT &amp; DATABASE</p>
+            <h2>Paystack &amp; Store Settings</h2>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="cfg-currency">Store Currency</label>
+                <select id="cfg-currency">
+                  <option value="NGN">Nigerian Naira (₦ NGN)</option>
+                  <option value="USD">US Dollar ($ USD)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-mode">Active Backend Mode</label>
+                <select id="cfg-mode">
+                  <option value="local">Browser Preview (Local)</option>
+                  <option value="backend">Node Backend Server (/api)</option>
+                  <option value="supabase">Supabase + Edge Function</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cfg-paystack-pk">Paystack Public Key (pk_test_... or pk_live_...)</label>
+              <input
+                type="text"
+                id="cfg-paystack-pk"
+                placeholder="pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              />
+              <small>Get this from Paystack Dashboard → Settings → API Keys &amp; Webhooks.</small>
+            </div>
+
+            <div class="field">
+              <label for="cfg-backend-url">Node Backend URL (if hosting server/server.js)</label>
+              <input type="url" id="cfg-backend-url" placeholder="https://koutor-api.onrender.com" />
+            </div>
+
+            <div class="two-fields">
+              <div class="field">
+                <label for="cfg-supabase-url">Supabase URL</label>
+                <input type="url" id="cfg-supabase-url" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div class="field">
+                <label for="cfg-supabase-key">Supabase Anon Key</label>
+                <input type="text" id="cfg-supabase-key" placeholder="eyJhbGciOi..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save Settings</button>
+            <p class="form-feedback" id="settings-feedback" role="status"></p>
+          </form>
+
+          <div class="admin-card setup-guide">
+            <p class="section-kicker">SECURITY CHECKLIST</p>
+            <h2>Going Live with Paystack</h2>
+            <ol class="guide-steps">
+              <li>
+                <strong>Never paste your Paystack Secret Key (`sk_...`) in the browser.</strong>
+                Only your Public Key (`pk_...`) goes in this form.
+              </li>
+              <li>
+                <strong>Backend Verification Included:</strong> Your repo already includes
+                <code>server/server.js</code> (Node backend) and
+                <code>supabase/functions/verify-paystack/index.ts</code> (Supabase Edge Function)
+                to verify payments using <code>PAYSTACK_SECRET_KEY</code> on the server.
+              </li>
+              <li>
+                <strong>Database Schema Included:</strong> Run <code>supabase/schema.sql</code> in
+                Supabase SQL Editor if you want zero-server cloud storage &amp; multi-device admin
+                login.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
