@@ -4,5 +4,18 @@
   "createdAt": "2026-12-02T11:01:10.107Z",
   "filename": "7ddacb33-6b6b-4aaf-bb9c-e9efa586b15f.json",
   "geminiStarted": false,
-  "messages": []
+  "messages": [
+    {
+      "id": "d636d8b5-12c3-41ab-a065-fc23c29236f5",
+      "role": "user",
+      "content": "I attached an image: .antigravity/uploads/photo-1796209211-1.jpg.\n\n4/0AUn6Hd8LESy-8o0CrwRweI-DMcmo23nyJiy4c531WzNNdxOD5LqfdLkF9RTSEiYaUn0qEg",
+      "status": "pending",
+      "model": "gemini-3.8-flash-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-02T11:03:08.011Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
 }
