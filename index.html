@@ -44,9 +44,13 @@
         <a href="#atelier">3D Atelier</a>
         <a href="#heritage">Nigerian Roots</a>
         <a href="#crest-anatomy">The Emblem</a>
+        <a href="admin.html">Admin</a>
       </nav>
 
       <div class="nav-actions">
+        <button class="currency-toggle" id="currency-toggle" type="button" title="Switch Currency">
+          ₦ NGN
+        </button>
         <button class="bag-trigger" id="open-bag-btn" type="button" aria-label="Open shopping bag">
           <span>Bag</span>
           <span class="bag-count" id="bag-count">0</span>
@@ -63,6 +67,7 @@
       <a href="#atelier" class="mobile-link">3D Atelier</a>
       <a href="#heritage" class="mobile-link">Nigerian Roots</a>
       <a href="#crest-anatomy" class="mobile-link">The Emblem</a>
+      <a href="admin.html" class="mobile-link">Admin Portal</a>
     </div>
   </header>
 
@@ -435,6 +440,7 @@
         <a href="#atelier">Drop 01</a>
         <a href="#heritage">Cultural Pillars</a>
         <a href="#crest-anatomy">Emblem</a>
+        <a href="admin.html">Admin</a>
       </div>
       <p class="footer-copy">© <span id="year"></span> KOUTOR. Culture to the Streets.</p>
     </div>
@@ -446,7 +452,7 @@
     <div class="bag-panel">
       <div class="bag-panel-head">
         <div>
-          <p class="section-kicker">DROP 01 RESERVATION</p>
+          <p class="section-kicker">PAYSTACK CHECKOUT</p>
           <h3>Your KOUTOR Bag</h3>
         </div>
         <button class="bag-close" id="close-bag-btn" type="button" aria-label="Close bag">✕</button>
@@ -454,16 +460,30 @@
 
       <div class="bag-items" id="bag-items"></div>
 
-      <div class="bag-footer">
-        <div class="bag-total-row">
-          <span>Estimated Total</span>
-          <strong id="bag-total">$0</strong>
+      <form class="bag-footer" id="checkout-form">
+        <div class="checkout-fields">
+          <input type="text" id="cust-name" placeholder="Full Name" aria-label="Full Name" required />
+          <input type="email" id="cust-email" placeholder="Email Address (for receipt)" aria-label="Email Address" required />
+          <div class="checkout-two-col">
+            <input type="tel" id="cust-phone" placeholder="Phone (e.g. +234...)" aria-label="Phone Number" required />
+            <input type="text" id="cust-city" placeholder="City / State" aria-label="City" required />
+          </div>
+          <input type="text" id="cust-address" placeholder="Delivery Street Address" aria-label="Delivery Address" required />
         </div>
-        <button class="btn btn-primary btn-full" id="checkout-btn" type="button">
-          Reserve Drop Pieces
+
+        <div class="bag-total-row">
+          <span>Order Total</span>
+          <strong id="bag-total">₦0</strong>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="checkout-btn" type="submit">
+          Pay with Paystack
+        </button>
+        <button class="btn btn-ghost btn-full btn-demo-order" id="demo-order-btn" type="button" hidden>
+          Place Test Order (No Paystack Key Yet)
         </button>
         <p class="bag-note" id="checkout-status" role="status"></p>
-      </div>
+      </form>
     </div>
   </aside>
 
