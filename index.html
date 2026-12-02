@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOUTOR — Culture to the Streets | 3D Nigerian Heritage Streetwear</title>
+  <meta
+    name="description"
+    content="KOUTOR brings Nigerian royal heritage, Adire geometry, Benin bronze artistry, and Igbo Uli motifs into interactive 3D contemporary streetwear. Culture to the Streets."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header" id="top">
+    <div class="nav-shell">
+      <a href="#top" class="brand-lockup" aria-label="KOUTOR Home">
+        <span class="brand-crest-thumb">
+          <img src="assets/koutor-crest.jpg" alt="KOUTOR Eagle Crest" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">KOUTOR</span>
+          <span class="brand-sub">Culture to the Streets</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#hero">3D Crest</a>
+        <a href="#atelier">3D Atelier</a>
+        <a href="#heritage">Nigerian Roots</a>
+        <a href="#crest-anatomy">The Emblem</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="bag-trigger" id="open-bag-btn" type="button" aria-label="Open shopping bag">
+          <span>Bag</span>
+          <span class="bag-count" id="bag-count">0</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#hero" class="mobile-link">3D Crest</a>
+      <a href="#atelier" class="mobile-link">3D Atelier</a>
+      <a href="#heritage" class="mobile-link">Nigerian Roots</a>
+      <a href="#crest-anatomy" class="mobile-link">The Emblem</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section with Live 3D Eagle Crest Stage -->
+    <section class="hero" id="hero">
+      <canvas id="hero-canvas" class="hero-canvas" aria-label="Interactive 3D KOUTOR Eagle Crest"></canvas>
+
+      <!-- Graceful CSS 3D fallback shown only if WebGL fails -->
+      <div class="hero-fallback" id="hero-fallback" hidden>
+        <div class="fallback-crest-card">
+          <img src="assets/koutor-crest.jpg" alt="KOUTOR Eagle Crest" />
+        </div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot"></span>
+            <span>DROP 01 • LAGOS TO THE WORLD</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-line">KOUTOR</span>
+            <span class="title-serif">Culture to the <em>Streets</em></span>
+          </h1>
+
+          <p class="hero-lead">
+            Born from Nigerian royal symbolism and everyday street energy. Every stitch carries
+            <strong>Adire geometry</strong>, <strong>Benin bronze gravity</strong>, and the crowned
+            <strong>KOUTOR Eagle</strong>.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#atelier" class="btn btn-primary">Explore 3D Collection</a>
+            <a href="#crest-anatomy" class="btn btn-ghost">Decode the Eagle</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric">
+              <span class="metric-val">4</span>
+              <span class="metric-label">Nigerian Craft Pillars</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">360°</span>
+              <span class="metric-label">Interactive 3D Atelier</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">320 GSM</span>
+              <span class="metric-label">Heavyweight Street Cut</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stage-hud">
+          <div class="hud-badge">
+            <span class="hud-icon">◈</span>
+            <span>Drag crest to orbit in 3D</span>
+          </div>
+
+          <div class="lighting-controls" role="group" aria-label="3D Stage Lighting Modes">
+            <button class="light-pill active" data-theme="obsidian" type="button">Obsidian</button>
+            <button class="light-pill" data-theme="bronze" type="button">Benin Bronze</button>
+            <button class="light-pill" data-theme="indigo" type="button">Adire Indigo</button>
+            <button class="light-pill" id="spin-crest-btn" type="button">↻ Pulse Spin</button>
+          </div>
+        </div>
+      </div>
+
+      <a href="#atelier" class="scroll-cue" aria-label="Scroll to 3D Atelier">
+        <span>Scroll</span>
+        <span class="scroll-line"></span>
+      </a>
+    </section>
+
+    <!-- Cultural Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>KOUTOR</span>
+        <span>•</span>
+        <span>CULTURE TO THE STREETS</span>
+        <span>•</span>
+        <span>ADIRE INDIGO</span>
+        <span>•</span>
+        <span>BENIN BRONZE</span>
+        <span>•</span>
+        <span>IGBO ULI &amp; ISI AGU</span>
+        <span>•</span>
+        <span>ASO-OKE ROYAL WEAVE</span>
+        <span>•</span>
+        <span>KOUTOR</span>
+        <span>•</span>
+        <span>CULTURE TO THE STREETS</span>
+        <span>•</span>
+        <span>ADIRE INDIGO</span>
+        <span>•</span>
+        <span>BENIN BRONZE</span>
+        <span>•</span>
+        <span>IGBO ULI &amp; ISI AGU</span>
+        <span>•</span>
+        <span>ASO-OKE ROYAL WEAVE</span>
+        <span>•</span>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Garment Studio -->
+    <section class="atelier-section" id="atelier">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">INTERACTIVE 3D SHOWROOM</p>
+            <h2 class="section-title">Drop 01: Sovereign Streets</h2>
+          </div>
+          <p class="section-desc">
+            Inspect each garment silhouette in 3D space. Drag to rotate 360°, switch Nigerian
+            textile colorways, and reserve pieces from the inaugural capsule.
+          </p>
+        </div>
+
+        <div class="atelier-grid">
+          <!-- Left: 3D Garment Viewport -->
+          <div class="atelier-viewport-card">
+            <div class="viewport-topbar">
+              <span class="viewport-tag" id="garment-culture-tag">IGBO ULI × STREET</span>
+              <span class="viewport-hint">Drag to Rotate • Scroll / Pinch Zoom</span>
+            </div>
+
+            <canvas id="atelier-canvas" class="atelier-canvas" aria-label="Interactive 3D Garment Viewer"></canvas>
+
+            <div class="viewport-bottombar">
+              <div class="swatch-row" id="swatch-row" role="group" aria-label="Colorway Swatches"></div>
+              <button class="reset-cam-btn" id="reset-garment-cam" type="button">Reset View</button>
+            </div>
+          </div>
+
+          <!-- Right: Piece Selector & Details -->
+          <div class="atelier-panel">
+            <div class="garment-tabs" id="garment-tabs" role="tablist" aria-label="Select KOUTOR Garment"></div>
+
+            <div class="garment-detail-card">
+              <div class="garment-header">
+                <div>
+                  <span class="garment-code" id="garment-code">KT-001</span>
+                  <h3 class="garment-name" id="garment-name">Enyi Sovereign Boxy Tee</h3>
+                </div>
+                <span class="garment-price" id="garment-price">$95</span>
+              </div>
+
+              <p class="garment-story" id="garment-story"></p>
+
+              <div class="garment-specs">
+                <div class="spec-box">
+                  <span class="spec-label">Fabric</span>
+                  <span class="spec-value" id="garment-fabric">320 GSM Combed Cotton</span>
+                </div>
+                <div class="spec-box">
+                  <span class="spec-label">Cultural Motif</span>
+                  <span class="spec-value" id="garment-motif">Uli &amp; Crowned Eagle Crest</span>
+                </div>
+              </div>
+
+              <div class="size-block">
+                <span class="size-label">Select Size</span>
+                <div class="size-pills" id="size-pills">
+                  <button type="button" class="size-pill" data-size="S">S</button>
+                  <button type="button" class="size-pill active" data-size="M">M</button>
+                  <button type="button" class="size-pill" data-size="L">L</button>
+                  <button type="button" class="size-pill" data-size="XL">XL</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" id="add-to-bag-btn" type="button">
+                Add to Bag — <span id="cta-price">$95</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nigerian Cultural Pillars -->
+    <section class="heritage-section" id="heritage">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">CULTURAL ARCHITECTURE</p>
+            <h2 class="section-title">Rooted in Nigerian Kingdoms</h2>
+          </div>
+          <p class="section-desc">
+            KOUTOR is not costume—it is contemporary armor forged from four enduring traditions
+            across Nigeria.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card pillar-uli">
+            <div class="pillar-top">
+              <span class="pillar-num">01</span>
+              <span class="pillar-region">South-East • Igbo Heritage</span>
+            </div>
+            <h3>Uli &amp; Isi Agu Geometry</h3>
+            <p>
+              High-contrast chalk-white linework and dotted crest emblems etched onto deep obsidian
+              heavyweight jerseys—echoing traditional Uli body-art symmetry and royal Isi Agu pride.
+            </p>
+            <div class="pillar-pattern pattern-uli" aria-hidden="true"></div>
+          </article>
+
+          <article class="pillar-card pillar-adire">
+            <div class="pillar-top">
+              <span class="pillar-num">02</span>
+              <span class="pillar-region">South-West • Yoruba Craft</span>
+            </div>
+            <h3>Adire Indigo &amp; Aso-Oke</h3>
+            <p>
+              Deep midnight indigo washes paired with structured Aso-Oke woven panel strips along
+              sleeves, plackets, and cargo silhouettes made for modern city movement.
+            </p>
+            <div class="pillar-pattern pattern-adire" aria-hidden="true"></div>
+          </article>
+
+          <article class="pillar-card pillar-benin">
+            <div class="pillar-top">
+              <span class="pillar-num">03</span>
+              <span class="pillar-region">Edo • Royal Benin Guilds</span>
+            </div>
+            <h3>Benin Bronze Gravity</h3>
+            <p>
+              Brushed antique-bronze hardware, metallic puff-embroidery, and sculpted collar lines
+              honoring centuries of Benin cast-metal mastery and court regalia.
+            </p>
+            <div class="pillar-pattern pattern-benin" aria-hidden="true"></div>
+          </article>
+
+          <article class="pillar-card pillar-hausa">
+            <div class="pillar-top">
+              <span class="pillar-num">04</span>
+              <span class="pillar-region">Northern • Hausa Architecture</span>
+            </div>
+            <h3>Dara &amp; Zanna Precision</h3>
+            <p>
+              Architectural chest embroidery, geometric lattice stitching, and warm earth-stone
+              palette contrasts built into structured outerwear and utility vests.
+            </p>
+            <div class="pillar-pattern pattern-hausa" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crest Anatomy Section -->
+    <section class="crest-section" id="crest-anatomy">
+      <div class="container">
+        <div class="crest-grid">
+          <div class="crest-showcase-frame">
+            <div class="crest-pedestal">
+              <img src="assets/koutor-crest.jpg" alt="KOUTOR Eagle Crest Logo" id="anatomy-crest-img" />
+              <button class="hotspot hotspot-crown active" data-part="crown" type="button" aria-label="Inspect Crowned Elephant">
+                <span>1</span>
+              </button>
+              <button class="hotspot hotspot-eagle" data-part="eagle" type="button" aria-label="Inspect Geometric Eagle">
+                <span>2</span>
+              </button>
+              <button class="hotspot hotspot-floral" data-part="floral" type="button" aria-label="Inspect Floral Base">
+                <span>3</span>
+              </button>
+              <button class="hotspot hotspot-ribbon" data-part="ribbon" type="button" aria-label="Inspect Motto Banner">
+                <span>4</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="crest-info-col">
+            <p class="section-kicker">THE OFFICIAL EMBLEM</p>
+            <h2 class="section-title">Anatomy of the KOUTOR Crest</h2>
+            <p class="section-desc">
+              Tap any marker on the eagle crest to explore the Nigerian symbols encoded into the
+              KOUTOR mark.
+            </p>
+
+            <div class="anatomy-list" id="anatomy-list">
+              <button class="anatomy-item active" data-part="crown" type="button">
+                <span class="anatomy-num">01</span>
+                <div>
+                  <h4>The Elephant Crown</h4>
+                  <p>
+                    Perched atop the royal crown, the elephant (<em>Enyi / Erin</em>) stands for
+                    unshakeable sovereignty, ancestral memory, and quiet strength.
+                  </p>
+                </div>
+              </button>
+
+              <button class="anatomy-item" data-part="eagle" type="button">
+                <span class="anatomy-num">02</span>
+                <div>
+                  <h4>The Patterned Black Eagle</h4>
+                  <p>
+                    Adorned with hand-drawn white geometric dots and diamond linework inspired by
+                    Igbo Uli, Nsibidi, and Adire resist patterns—vision and elevation.
+                  </p>
+                </div>
+              </button>
+
+              <button class="anatomy-item" data-part="floral" type="button">
+                <span class="anatomy-num">03</span>
+                <div>
+                  <h4>Grounded Kola &amp; Floral Talons</h4>
+                  <p>
+                    Four-petaled motifs beneath the eagle's stance symbolize hospitality, unity, and
+                    staying rooted in community no matter how high you fly.
+                  </p>
+                </div>
+              </button>
+
+              <button class="anatomy-item" data-part="ribbon" type="button">
+                <span class="anatomy-num">04</span>
+                <div>
+                  <h4>“Culture to the Streets” Banner</h4>
+                  <p>
+                    Our core decree: bring sacred Nigerian craft out of glass display cases and onto
+                    everyday pavement, worn with pride worldwide.
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Drop Access / Waitlist -->
+    <section class="drop-banner" id="waitlist">
+      <div class="container">
+        <div class="drop-card">
+          <div>
+            <p class="section-kicker">PRIVATE ACCESS</p>
+            <h2>Join the KOUTOR Sovereign List</h2>
+            <p>
+              First access to numbered Nigerian-crafted capsules, Lagos &amp; London pop-ups, and
+              3D lookbook releases.
+            </p>
+          </div>
+          <form class="drop-form" id="waitlist-form">
+            <input
+              type="email"
+              id="waitlist-email"
+              placeholder="Enter your email address"
+              aria-label="Email address"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Claim Early Access</button>
+          </form>
+          <p class="waitlist-status" id="waitlist-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/koutor-crest.jpg" alt="KOUTOR Crest" />
+        <div>
+          <strong>KOUTOR</strong>
+          <span>Culture to the Streets • Nigerian Heritage Streetwear</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">3D Crest</a>
+        <a href="#atelier">Drop 01</a>
+        <a href="#heritage">Cultural Pillars</a>
+        <a href="#crest-anatomy">Emblem</a>
+      </div>
+      <p class="footer-copy">© <span id="year"></span> KOUTOR. Culture to the Streets.</p>
+    </div>
+  </footer>
+
+  <!-- Slide-over Bag Drawer -->
+  <aside class="bag-drawer" id="bag-drawer" aria-hidden="true" aria-label="Shopping Bag">
+    <div class="bag-backdrop" id="bag-backdrop"></div>
+    <div class="bag-panel">
+      <div class="bag-panel-head">
+        <div>
+          <p class="section-kicker">DROP 01 RESERVATION</p>
+          <h3>Your KOUTOR Bag</h3>
+        </div>
+        <button class="bag-close" id="close-bag-btn" type="button" aria-label="Close bag">✕</button>
+      </div>
+
+      <div class="bag-items" id="bag-items"></div>
+
+      <div class="bag-footer">
+        <div class="bag-total-row">
+          <span>Estimated Total</span>
+          <strong id="bag-total">$0</strong>
+        </div>
+        <button class="btn btn-primary btn-full" id="checkout-btn" type="button">
+          Reserve Drop Pieces
+        </button>
+        <p class="bag-note" id="checkout-status" role="status"></p>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
