@@ -1,83 +1,17 @@
+import { DEFAULT_PRODUCTS } from "./store-data.js";
+import {
+  createCheckoutOrder,
+  fetchProducts,
+  fetchPublicSettings,
+  formatMoney,
+  getProductUnitPrice,
+  launchPaystackCheckout,
+  verifyPaystackOrder
+} from "./store-api.js";
+
 const CREST_IMAGE_PATH = "assets/koutor-crest.jpg";
 
-const GARMENTS = [
-  {
-    id: "kt-001",
-    code: "KT-001",
-    name: "Enyi Sovereign Boxy Tee",
-    shortName: "Sovereign Tee",
-    subtitle: "320 GSM Boxy Cut",
-    cultureTag: "IGBO ULI × STREET",
-    price: 95,
-    fabric: "320 GSM Combed Nigerian Cotton",
-    motif: "Uli Linework & Crowned Eagle",
-    silhouette: "tee",
-    story:
-      "Cut with dropped shoulders and a structured neckline, finished with high-density puff print of the crowned KOUTOR Eagle and subtle Uli geometric sleeve trim.",
-    swatches: [
-      { name: "Obsidian Ink", primary: "#141418", secondary: "#d4a853", pattern: "uli" },
-      { name: "Chalk Ivory", primary: "#eae4d7", secondary: "#151518", pattern: "uli" },
-      { name: "Adire Midnight", primary: "#162447", secondary: "#e7d8b1", pattern: "adire" }
-    ]
-  },
-  {
-    id: "kt-002",
-    code: "KT-002",
-    name: "Oba Bronze Varsity Jacket",
-    shortName: "Oba Varsity",
-    subtitle: "Wool & Bronze Hardware",
-    cultureTag: "BENIN BRONZE × COURT",
-    price: 265,
-    fabric: "Melton Wool + Vegan Pebble Sleeves",
-    motif: "Cast Benin Bronze Snaps & Crest",
-    silhouette: "varsity",
-    story:
-      "Inspired by royal Benin guild metalcraft. Heavyweight wool body with contrasting sleeves, antique bronze snap fasteners, and an oversized KOUTOR eagle back patch.",
-    swatches: [
-      { name: "Obsidian & Bronze", primary: "#111116", secondary: "#c8963e", pattern: "benin" },
-      { name: "Terracotta Clay", primary: "#6f2c1c", secondary: "#eadcc5", pattern: "benin" },
-      { name: "Royal Emerald", primary: "#113328", secondary: "#d9b466", pattern: "asooke" }
-    ]
-  },
-  {
-    id: "kt-003",
-    code: "KT-003",
-    name: "Adire Midnight Hoodie",
-    shortName: "Adire Hoodie",
-    subtitle: "480 GSM French Terry",
-    cultureTag: "YORUBA ADIRE × UTILITY",
-    price: 175,
-    fabric: "480 GSM Loopback French Terry",
-    motif: "Hand-Resist Indigo Grid",
-    silhouette: "hoodie",
-    story:
-      "Double-lined hood with architectural drape and hand-resist Adire-inspired micro-dot geometry across the body, anchored by a woven KOUTOR eagle chest medallion.",
-    swatches: [
-      { name: "Yoruba Indigo", primary: "#182952", secondary: "#f0e9db", pattern: "adire" },
-      { name: "Charcoal Resist", primary: "#191a1f", secondary: "#d4a853", pattern: "adire" },
-      { name: "Ogun Earth", primary: "#3b2820", secondary: "#e5c17b", pattern: "hausa" }
-    ]
-  },
-  {
-    id: "kt-004",
-    code: "KT-004",
-    name: "Aso-Oke Street Trench",
-    shortName: "Aso-Oke Trench",
-    subtitle: "Structured Coat",
-    cultureTag: "ASO-OKE ROYAL × ARCHIVE",
-    price: 340,
-    fabric: "Waxed Cotton Twill + Woven Strips",
-    motif: "Vertical Aso-Oke Placket",
-    silhouette: "trench",
-    story:
-      "A contemporary street overcoat nodding to ceremonial Agbada drape, featuring woven Aso-Oke metallic strip paneling down the front and a sculpted waist belt.",
-    swatches: [
-      { name: "Crown Obsidian", primary: "#101114", secondary: "#d9ae57", pattern: "asooke" },
-      { name: "Harmattan Sand", primary: "#8c7456", secondary: "#16161a", pattern: "hausa" },
-      { name: "Edo Crimson", primary: "#4f171b", secondary: "#e8c87d", pattern: "benin" }
-    ]
-  }
-];
+let GARMENTS = structuredClone(DEFAULT_PRODUCTS);
 
 const HERO_THEMES = {
   obsidian: {
@@ -104,6 +38,8 @@ const state = {
   selectedGarmentIdx: 0,
   selectedSwatchIdx: 0,
   selectedSize: "M",
+  currency: "NGN",
+  paystackPublicKey: "",
   bag: []
 };
 
@@ -822,26 +758,41 @@ function initUI(atelierController, heroController) {
   const storyEl = document.getElementById("garment-story");
   const fabricEl = document.getElementById("garment-fabric");
   const motifEl = document.getElementById("garment-motif");
+  const currencyBtn = document.getElementById("currency-toggle");
+
+  const updateCurrencyBtn = () => {
+    if (currencyBtn) {
+      currencyBtn.textContent = state.currency === "USD" ? "$ USD" : "₦ NGN";
+    }
+  };
 
   const renderGarmentSelection = () => {
+    if (!GARMENTS.length) return;
+    if (state.selectedGarmentIdx >= GARMENTS.length) state.selectedGarmentIdx = 0;
     const garment = GARMENTS[state.selectedGarmentIdx];
-    const swatch = garment.swatches[state.selectedSwatchIdx] || garment.swatches[0];
+    const swatches =
+      garment.swatches && garment.swatches.length
+        ? garment.swatches
+        : [{ name: "Signature Edition", primary: "#141418", secondary: "#d4a853", pattern: "uli" }];
+    const swatch = swatches[state.selectedSwatchIdx] || swatches[0];
+    const unitPrice = getProductUnitPrice(garment, state.currency);
 
-    cultureTag.textContent = garment.cultureTag;
-    codeEl.textContent = garment.code;
+    cultureTag.textContent = garment.cultureTag || "KOUTOR HERITAGE";
+    codeEl.textContent = garment.code || "KT-DROP";
     nameEl.textContent = garment.name;
-    priceEl.textContent = `$${garment.price}`;
-    ctaPriceEl.textContent = `$${garment.price}`;
-    storyEl.textContent = garment.story;
-    fabricEl.textContent = garment.fabric;
-    motifEl.textContent = garment.motif;
+    priceEl.textContent = formatMoney(unitPrice, state.currency);
+    ctaPriceEl.textContent = formatMoney(unitPrice, state.currency);
+    storyEl.textContent = garment.story || "";
+    fabricEl.textContent = garment.fabric || "320 GSM Nigerian Cotton";
+    motifEl.textContent = garment.motif || "KOUTOR Crowned Eagle";
 
     tabsEl.innerHTML = "";
     GARMENTS.forEach((item, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `garment-tab${idx === state.selectedGarmentIdx ? " active" : ""}`;
-      btn.innerHTML = `<strong>${item.shortName}</strong><span>${item.subtitle} • $${item.price}</span>`;
+      const p = formatMoney(getProductUnitPrice(item, state.currency), state.currency);
+      btn.innerHTML = `<strong>${item.shortName || item.name}</strong><span>${item.subtitle || "KOUTOR"} • ${p}</span>`;
       btn.addEventListener("click", () => {
         state.selectedGarmentIdx = idx;
         state.selectedSwatchIdx = 0;
@@ -851,7 +802,7 @@ function initUI(atelierController, heroController) {
     });
 
     swatchRow.innerHTML = "";
-    garment.swatches.forEach((sw, idx) => {
+    swatches.forEach((sw, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `swatch-btn${idx === state.selectedSwatchIdx ? " active" : ""}`;
@@ -870,6 +821,7 @@ function initUI(atelierController, heroController) {
     }
   };
 
+  updateCurrencyBtn();
   renderGarmentSelection();
 
   // Size selection
@@ -911,42 +863,52 @@ function initUI(atelierController, heroController) {
     el.addEventListener("click", () => activateAnatomyPart(el.dataset.part));
   });
 
-  // Bag Drawer logic
+  // Bag Drawer & Paystack Checkout logic
   const bagDrawer = document.getElementById("bag-drawer");
   const bagCountEl = document.getElementById("bag-count");
   const bagItemsEl = document.getElementById("bag-items");
   const bagTotalEl = document.getElementById("bag-total");
   const checkoutStatus = document.getElementById("checkout-status");
+  const demoOrderBtn = document.getElementById("demo-order-btn");
 
   const openBag = () => {
     bagDrawer.classList.add("open");
     bagDrawer.setAttribute("aria-hidden", "false");
+    if (demoOrderBtn) {
+      demoOrderBtn.hidden = Boolean(state.paystackPublicKey);
+    }
   };
   const closeBag = () => {
     bagDrawer.classList.remove("open");
     bagDrawer.setAttribute("aria-hidden", "true");
   };
 
+  const getBagItemPrice = (item) => {
+    const product = GARMENTS.find((g) => g.id === item.id);
+    return product ? getProductUnitPrice(product, state.currency) : item.price;
+  };
+
   const renderBag = () => {
     const totalCount = state.bag.reduce((sum, item) => sum + item.qty, 0);
-    const totalPrice = state.bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const totalPrice = state.bag.reduce((sum, item) => sum + getBagItemPrice(item) * item.qty, 0);
     bagCountEl.textContent = String(totalCount);
-    bagTotalEl.textContent = `$${totalPrice}`;
+    bagTotalEl.textContent = formatMoney(totalPrice, state.currency);
 
     if (state.bag.length === 0) {
       bagItemsEl.innerHTML =
-        '<p class="bag-empty">Your KOUTOR bag is empty. Select a piece from Drop 01 to reserve.</p>';
+        '<p class="bag-empty">Your KOUTOR bag is empty. Select a piece from Drop 01 to check out.</p>';
       return;
     }
 
     bagItemsEl.innerHTML = "";
     state.bag.forEach((item, index) => {
+      const unit = getBagItemPrice(item);
       const row = document.createElement("div");
       row.className = "bag-item";
       row.innerHTML = `
         <div>
           <strong>${item.name}</strong>
-          <span>${item.swatchName} • Size ${item.size} • $${item.price}</span>
+          <span>${item.swatchName} • Size ${item.size} • ${formatMoney(unit, state.currency)}</span>
         </div>
         <div class="bag-item-actions">
           <button type="button" class="qty-btn" data-act="dec" aria-label="Decrease quantity">-</button>
@@ -968,13 +930,20 @@ function initUI(atelierController, heroController) {
   };
   renderBag();
 
+  currencyBtn?.addEventListener("click", () => {
+    state.currency = state.currency === "NGN" ? "USD" : "NGN";
+    updateCurrencyBtn();
+    renderGarmentSelection();
+    renderBag();
+  });
+
   document.getElementById("open-bag-btn")?.addEventListener("click", openBag);
   document.getElementById("close-bag-btn")?.addEventListener("click", closeBag);
   document.getElementById("bag-backdrop")?.addEventListener("click", closeBag);
 
   document.getElementById("add-to-bag-btn")?.addEventListener("click", () => {
     const garment = GARMENTS[state.selectedGarmentIdx];
-    const swatch = garment.swatches[state.selectedSwatchIdx] || garment.swatches[0];
+    const swatch = garment.swatches?.[state.selectedSwatchIdx] || garment.swatches?.[0] || { name: "Signature" };
     const existing = state.bag.find(
       (i) => i.id === garment.id && i.size === state.selectedSize && i.swatchName === swatch.name
     );
@@ -987,7 +956,7 @@ function initUI(atelierController, heroController) {
         name: garment.name,
         swatchName: swatch.name,
         size: state.selectedSize,
-        price: garment.price,
+        price: getProductUnitPrice(garment, state.currency),
         qty: 1
       });
     }
@@ -996,16 +965,88 @@ function initUI(atelierController, heroController) {
     openBag();
   });
 
-  document.getElementById("checkout-btn")?.addEventListener("click", () => {
+  const getCustomerFromForm = () => ({
+    name: document.getElementById("cust-name")?.value.trim() || "",
+    email: document.getElementById("cust-email")?.value.trim() || "",
+    phone: document.getElementById("cust-phone")?.value.trim() || "",
+    city: document.getElementById("cust-city")?.value.trim() || "",
+    address: document.getElementById("cust-address")?.value.trim() || ""
+  });
+
+  const runCheckout = async (useDemoFallback = false) => {
     if (state.bag.length === 0) {
-      checkoutStatus.textContent = "Add a KOUTOR piece first to reserve your drop.";
+      checkoutStatus.textContent = "Add a KOUTOR piece first to checkout.";
       return;
     }
-    const ref = `KT-${Math.floor(100000 + Math.random() * 900000)}`;
-    checkoutStatus.textContent = `Reservation ${ref} confirmed! Culture to the Streets.`;
-    state.bag = [];
-    renderBag();
+    const customer = getCustomerFromForm();
+    if (!customer.email || !customer.name) {
+      checkoutStatus.textContent = "Please fill in your name and email address.";
+      return;
+    }
+
+    const itemsWithPrices = state.bag.map((item) => ({
+      ...item,
+      price: getBagItemPrice(item)
+    }));
+    const total = itemsWithPrices.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+    try {
+      checkoutStatus.textContent = "Creating KOUTOR order...";
+      const order = await createCheckoutOrder({
+        customer,
+        items: itemsWithPrices,
+        currency: state.currency
+      });
+
+      if (useDemoFallback) {
+        await verifyPaystackOrder(order.reference, true);
+        checkoutStatus.textContent = `Test order ${order.reference} recorded! View it in Admin → Orders.`;
+        state.bag = [];
+        renderBag();
+        return;
+      }
+
+      if (!state.paystackPublicKey) {
+        checkoutStatus.textContent =
+          "Paystack Public Key not set yet. Add your pk_test_... key in Admin → Paystack & Backend, or click Test Order below.";
+        if (demoOrderBtn) demoOrderBtn.hidden = false;
+        return;
+      }
+
+      checkoutStatus.textContent = "Opening Paystack secure checkout...";
+      await launchPaystackCheckout({
+        publicKey: state.paystackPublicKey,
+        email: customer.email,
+        amount: total,
+        currency: state.currency,
+        reference: order.reference,
+        customerName: customer.name,
+        async onSuccess(response) {
+          checkoutStatus.textContent = "Verifying Paystack payment...";
+          try {
+            await verifyPaystackOrder(response.reference || order.reference, false);
+            checkoutStatus.textContent = `Payment confirmed! Ref: ${response.reference || order.reference}. Culture to the Streets.`;
+            state.bag = [];
+            renderBag();
+          } catch (verifyErr) {
+            checkoutStatus.textContent = `Payment received (${response.reference}), verification note: ${verifyErr.message}`;
+          }
+        },
+        onCancel() {
+          checkoutStatus.textContent = "Paystack checkout cancelled. Your bag is still saved.";
+        }
+      });
+    } catch (err) {
+      checkoutStatus.textContent = err.message || "Checkout failed.";
+    }
+  };
+
+  document.getElementById("checkout-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runCheckout(false);
   });
+
+  demoOrderBtn?.addEventListener("click", () => runCheckout(true));
 
   // Waitlist form
   document.getElementById("waitlist-form")?.addEventListener("submit", (e) => {
@@ -1036,6 +1077,20 @@ function initUI(atelierController, heroController) {
 }
 
 async function bootstrap() {
+  try {
+    const [settings, remoteProducts] = await Promise.all([
+      fetchPublicSettings(),
+      fetchProducts()
+    ]);
+    if (settings.currency) state.currency = settings.currency;
+    if (settings.paystackPublicKey) state.paystackPublicKey = settings.paystackPublicKey;
+    if (Array.isArray(remoteProducts) && remoteProducts.length) {
+      GARMENTS = remoteProducts;
+    }
+  } catch (err) {
+    console.warn("Using default KOUTOR catalog:", err);
+  }
+
   let heroController = null;
   let atelierController = null;
 
